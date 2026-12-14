@@ -1,0 +1,12 @@
+{
+  "formatVersion": 1,
+  "environment": {
+    "DSH_CLIENT_COMMIT_HASH": "1eb622f",
+    "DSH_CLIENT_GIT_DIRTY": "true",
+    "DSH_CLIENT_VERSION": "0.2.1-rc.3"
+  },
+  "artifacts": {
+    "fileCount": 359,
+    "sha256": "f9fb02a75ccd20df48ed54e93c01fdd45abdf7961c0ac413f3b000c14f8f4cbd"
+  }
+}

@@ -1,0 +1,15 @@
+# 刻鱼鱼 bundle 层。
+#
+# 一行宿主插件同时承载浏览器半；关掉官方品牌行，把侧边栏让给「刻鱼鱼」。
+# 设置（API 地址、B 站 Cookie、订阅的分区与 UP 主）不写在这里，而是由插件
+# 自己保存在 Harness 主目录的 keyuyu/settings.json，并可在 设置 → 刻鱼鱼
+# 里编辑，因此换机器或改密码都不用改 profile 补丁。
+- id: ui-brand-official
+  disabled: true
+# 「轨迹」标签页对刻鱼鱼没有用：它是纯消费型面板（不提供服务），关掉不影响别处。
+- id: ui-trajectory
+  disabled: true
+- insert:
+    - id: keyuyu
+      name: '@keyuyu/dsh-keyuyu'
+      config: {}

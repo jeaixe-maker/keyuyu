@@ -1,0 +1,99 @@
+import z from "@deepseek-ai/schemastery";
+import { defineTool } from "@deepseek-ai/dsh-tools";
+//#region lib/types/index.js
+/** One delegation tool selects a configured external provider for each task. */
+const name = "experimental-tool-subagent-oar";
+const inject = ["tools", "subagents"];
+const Config = z.object({
+	providers: z.dict(z.string().min(1)).required(),
+	toolName: z.string().min(1).default("subagent_oar")
+});
+/**
+* Register a tool that selects one configured external provider per task.
+* @param ctx - shared tool registry and managed subagent service.
+* @param config - runtime choices and the model-facing tool name.
+*/
+function apply(ctx, config) {
+	const providers = new Map(Object.entries(config.providers));
+	if (providers.size === 0 || [...providers.keys()].some((runtime) => runtime.trim().length === 0)) throw new Error("subagent_oar: providers must contain at least one non-empty runtime alias");
+	const toolName = config.toolName ?? "subagent_oar";
+	ctx.tools.register(defineTool({
+		name: toolName,
+		description: "Delegate a self-contained task to a configured external agent. Choose its runtime for each call. The child works in its own context and does not see this conversation. This tool returns a child id; a later completion notice includes its final answer. The child does not accept follow-up messages. Start independent tasks together and continue useful work while they run. When only waiting for their results remains, end your turn instead of polling.",
+		parameters: {
+			runtime: {
+				type: "string",
+				required: true,
+				enum: [...providers.keys()],
+				description: "Configured external runtime for this task."
+			},
+			description: {
+				type: "string",
+				required: true,
+				description: "A short description of the delegated task, for display."
+			},
+			prompt: {
+				type: "string",
+				required: true,
+				description: "The complete, self-contained task. Include all context the external agent needs."
+			},
+			cwd: {
+				type: "string",
+				description: "Initial child working directory. Relative paths use your current directory; omission inherits it."
+			}
+		},
+		output: {
+			schema: {
+				type: "object",
+				additionalProperties: false,
+				properties: {
+					kind: {
+						type: "string",
+						required: true,
+						const: "activation"
+					},
+					subagentId: {
+						type: "string",
+						required: true
+					}
+				}
+			},
+			render: (_args, value) => [{
+				type: "text",
+				text: `started subagent ${value.subagentId}`
+			}]
+		},
+		isConcurrencySafe: () => true,
+		async execute(args, exec) {
+			const parent = exec.agent;
+			if (parent === void 0) throw new Error("subagent_oar requires a calling agent");
+			const providerName = providers.get(args.runtime);
+			const provider = ctx.subagents.getProvider(providerName);
+			if (provider !== void 0 && (provider.prepareContinuable !== void 0 || provider.inheritsParentContext)) throw new Error("subagent_oar requires a one-shot provider with independent conversation context");
+			return {
+				kind: "activation",
+				subagentId: (await ctx.subagents.startActivation({
+					provider: providerName,
+					label: args.description,
+					request: {
+						parent,
+						prompt: [{
+							type: "text",
+							text: args.prompt
+						}],
+						...args.cwd === void 0 ? {} : { cwd: args.cwd }
+					},
+					signal: exec.signal,
+					delivery: "parent"
+				})).childId
+			};
+		},
+		presentCall: (args) => ({
+			card: "generic",
+			title: args.description,
+			rawInput: args
+		})
+	}));
+}
+//#endregion
+export { Config, apply, inject, name };
