@@ -1,6 +1,11 @@
 # 刻鱼鱼
-> ⚠️ 注意：此项目源代码目前还未上传完成
-> 预计2到三天能够全部上传到位
+## 使用方法(以DeepSeek Harness为例子)
+> 1.打包下载全部文件
+> 2.将解压后得到的文件夹设置成DeepSeek Harness的工作区
+> 3.将操作权限设置为完全权限
+> 4.告诉DeepSeek Harness Sudo权限：user:radxa passwd:radxa
+> 5.让DeepSeek Harness仔细看所有.md文件
+> 完成上诉操作后就可以提出你的问题 例如：帮我安装配置启动keyuyu
 
 > ⚠️ **二创声明**：本项目是《原神》角色「刻晴」的**非官方粉丝二创作品**，与米哈游/HoYoverse 无任何关联、
 > 未获授权或背书；角色相关知识产权归米哈游所有；**禁止商用**。详见 [DISCLAIMER.md](DISCLAIMER.md)。
